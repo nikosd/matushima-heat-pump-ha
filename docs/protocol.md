@@ -37,35 +37,38 @@ Standby overrides the room thermostat (ES/GND) input, so a wall thermostat keeps
 
 | Field | Controller item | Meaning |
 |---|---|---|
-| f2 | #1 | Outdoor temperature |
-| f3 | #2 | ? |
+| f2 | #1 | Ambient (outdoor) temperature |
+| f3 | #2 | Hot water temperature (no tank on the test unit) |
 | f4 | #6 | Water outlet temperature |
-| f5 | #3 | ? (follows the main display water temperature) |
+| f5 | #3 | Heating water temperature (shown on the main display) |
 | f6 | #7 | Water inlet temperature |
-| f7 | #9 | ? |
-| f8 | #4 | ? |
-| f12, f13 | #5 | -30 = sensor not fitted |
+| f7 | #9 | Internal coil (plate heat exchanger) temperature |
+| f8 | #4 | Cooling water temperature |
+| f12, f13 | #5 | Room temperature, -30 = sensor not fitted |
 | f53 | #10 | Supply voltage (V) |
 | f54 | #11 | Compressor current (A) |
 | f55, f56 | #12 | Compressor frequency (Hz). May be the target, since it read 72 Hz at 0 A during start-up. f57 = f55 × 10 |
-| f58 | #13 | ? (× 0.1 °C) |
-| f60 | #20 | ? (× 0.1 °C) |
-| f62 | #21 | Expansion valve steps? |
-| f64 | #14 | ? |
-| f65 | #15 | Discharge temperature? |
-| f66 | #16 | ? |
-| f69 | #18 | ? |
-| f70 | #19 | ? |
-| — | #24, #25, #26 | not found yet |
+| f58 | #13 | Fan speed. The controller shows 56.2 for a raw 562, probably rpm |
+| f60 | #20 | ? (× 0.1). The manual names #20 "expansion valve opening", but on this unit the valve steps are at #21 |
+| f62 | #21 | Expansion valve opening (steps) |
+| f64 | #14 | Evaporator coil temperature |
+| f65 | #15 | Discharge temperature |
+| f66 | #16 | Suction temperature |
+| f69 | #18 | Evaporation pressure (bar, gauge) |
+| f70 | #19 | Condensation pressure (bar, gauge) |
+| — | #24, #25, #26 | Main board software, EEPROM and wired controller versions. Not found in the live frame |
 
-Controller items #8, #17, #22 and #23 read 0 and were not matched.
+Names come from the status list in the user manual (section 3.3.6, "parameter lookup while running"). The pressures fit R32: about 6 bar at -2 °C evaporating and 22 bar at about 37 °C condensing.
+
+Controller items #8 (tank), #17 (defrost) and #22–#23 (reserved) read 0, as the manual says.
 
 ## Settings (type 2)
 
 | Setting | Meaning |
 |---|---|
 | p000 | Power: 0 standby, 1 on (writable in this integration) |
-| p084–p093 | Looks like the heating curve as (outdoor °C, water °C) pairs: (-20, 42), (-7, 35), (2, 31), (7, 28), (12, 25) |
+| p084–p093 | Heating curve, user parameters 19–28 in the manual: (outdoor °C, water °C) pairs, factory (-20, 42), (-7, 35), (2, 31), (7, 28), (12, 25) |
+| p061 | 38 on the test unit. Possibly the fixed heating water set point (not confirmed) |
 
 Only `p000` is writable. Everything else is read-only on purpose.
 

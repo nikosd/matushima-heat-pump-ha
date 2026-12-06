@@ -22,6 +22,7 @@ def sample_live() -> list[float]:
     live = [0.0] * 80
     live[2], live[4], live[6] = 5.4, 35.6, 31.0
     live[53], live[54], live[55], live[65] = 230.0, 8.4, 72.0, 76.9
+    live[66], live[69], live[70] = -2.0, 6.2, 22.2
     return live
 
 

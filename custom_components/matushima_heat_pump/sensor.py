@@ -10,6 +10,8 @@ from homeassistant.const import (
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
     UnitOfFrequency,
+    UnitOfPressure,
+    REVOLUTIONS_PER_MINUTE,
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant
@@ -44,16 +46,18 @@ FIELDS = [
     Field(55, "compressor_frequency", "Compressor frequency", UnitOfFrequency.HERTZ, SensorDeviceClass.FREQUENCY, status_item="#12"),
     Field(65, "discharge_temperature", "Discharge temperature", status_item="#15"),
     Field(62, "expansion_valve", "Expansion valve", "steps", None, status_item="#21", diagnostic=True),
-    # Values from the controller status list whose meaning is not known yet
-    Field(3, "status_2", "Status 2", status_item="#2", enabled=False, diagnostic=True),
-    Field(5, "status_3", "Status 3", status_item="#3", enabled=False, diagnostic=True),
-    Field(8, "status_4", "Status 4", status_item="#4", enabled=False, diagnostic=True),
-    Field(7, "status_9", "Status 9", status_item="#9", enabled=False, diagnostic=True),
-    Field(58, "status_13", "Status 13", scale=0.1, status_item="#13", enabled=False, diagnostic=True),
-    Field(64, "status_14", "Status 14", status_item="#14", enabled=False, diagnostic=True),
-    Field(66, "status_16", "Status 16", status_item="#16", enabled=False, diagnostic=True),
-    Field(69, "status_18", "Status 18", status_item="#18", enabled=False, diagnostic=True),
-    Field(70, "status_19", "Status 19", status_item="#19", enabled=False, diagnostic=True),
+    # Refrigerant circuit (names from the status list in the user manual, section 3.3.6)
+    Field(64, "evaporator_coil_temperature", "Evaporator coil temperature", status_item="#14", diagnostic=True),
+    Field(66, "suction_temperature", "Suction temperature", status_item="#16", diagnostic=True),
+    Field(7, "internal_coil_temperature", "Internal coil temperature", status_item="#9", diagnostic=True),
+    Field(69, "evaporation_pressure", "Evaporation pressure", UnitOfPressure.BAR, SensorDeviceClass.PRESSURE, status_item="#18", diagnostic=True),
+    Field(70, "condensation_pressure", "Condensation pressure", UnitOfPressure.BAR, SensorDeviceClass.PRESSURE, status_item="#19", diagnostic=True),
+    Field(58, "fan_speed", "Fan speed", REVOLUTIONS_PER_MINUTE, None, status_item="#13", diagnostic=True),
+    # Water temperatures the controller lists separately; on a heating-only unit without a tank they are not used
+    Field(5, "heating_temperature", "Heating water temperature", status_item="#3", enabled=False, diagnostic=True),
+    Field(3, "hot_water_temperature", "Hot water temperature", status_item="#2", enabled=False, diagnostic=True),
+    Field(8, "cooling_temperature", "Cooling water temperature", status_item="#4", enabled=False, diagnostic=True),
+    # Status item #20 is "expansion valve opening" in the manual, but the controller shows 33.6 there and 500 at #21
     Field(60, "status_20", "Status 20", scale=0.1, status_item="#20", enabled=False, diagnostic=True),
 ]
 OUTLET, INLET = 4, 6
