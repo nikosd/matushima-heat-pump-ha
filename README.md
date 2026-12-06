@@ -88,6 +88,13 @@ temperature you would accept, and let Home Assistant decide when the pump is on.
       custom_components.matushima_heat_pump: debug
   ```
 
+## Releases
+
+Each version bump in `manifest.json` that reaches `main` creates a GitHub release (`vX.Y.Z`) with the notes from
+[CHANGELOG.md](CHANGELOG.md), so HACS shows the version number and the release notes.
+To release: bump `version` in `custom_components/matushima_heat_pump/manifest.json`, add a `## X.Y.Z` section to the
+changelog, and merge. To release the current version by hand, run the "Release" workflow from the Actions tab.
+
 ## Development
 
 ```
