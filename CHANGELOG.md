@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+- New sensor "Water target temperature" (settings p061): the water temperature the controller is aiming for, from the heating curve or the fixed set point.
+- New binary sensor "Heating curve" (settings p081, user parameter 16): on when the weather-compensated curve is active. The five curve points (user parameters 19–28) are attributes, so the curve can be checked without the controller menu.
+
 ## 0.3.0
 - Named the refrigerant-circuit values from the user manual's status list: evaporator coil, suction and internal coil temperatures, evaporation and condensation pressures, fan speed (diagnostic, enabled).
 - Named the heating, hot water and cooling water temperatures (disabled by default).

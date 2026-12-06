@@ -34,6 +34,9 @@ class FakePump:
         self.live = sample_live()
         self.settings = [0.0] * 108
         self.settings[0] = 1.0
+        self.settings[61] = 33.0
+        self.settings[81] = 1.0
+        self.settings[84:94] = [-20.0, 42.0, -7.0, 38.0, 2.0, 34.0, 7.0, 31.0, 12.0, 28.0]
         self.received: list[bytes] = []
         self.ignore_writes = False
         self.server: asyncio.Server | None = None
