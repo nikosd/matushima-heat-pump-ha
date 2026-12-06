@@ -42,7 +42,7 @@ Entity IDs depend on the device name. They are shown above for a device named "H
 ### HACS (recommended)
 
 1. HACS → three-dot menu → **Custom repositories**.
-2. Add `https://github.com/OWNER/matushima-heat-pump-ha`, type **Integration**.
+2. Add `https://github.com/nikosd/matushima-heat-pump-ha`, type **Integration**.
 3. Find **Matushima Heat Pump (local)** in HACS, download it and restart Home Assistant.
 
 ### Manual
