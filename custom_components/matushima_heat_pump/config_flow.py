@@ -26,8 +26,10 @@ class HeatPumpConfigFlow(ConfigFlow, domain=DOMAIN):
             try:
                 _dev, mac = await async_probe(user_input[CONF_HOST], user_input[CONF_PORT])
             except TimeoutError:
+                _LOGGER.warning("Connected to %s:%s but no frame arrived", user_input[CONF_HOST], user_input[CONF_PORT])
                 errors["base"] = "no_data"
-            except OSError:
+            except OSError as err:
+                _LOGGER.warning("Cannot connect to %s:%s: %r", user_input[CONF_HOST], user_input[CONF_PORT], err)
                 errors["base"] = "cannot_connect"
             except Exception:  # noqa: BLE001
                 _LOGGER.exception("Unexpected error while probing the heat pump")
