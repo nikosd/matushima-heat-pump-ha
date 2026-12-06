@@ -1,0 +1,87 @@
+"""Setup with a fake pump: sensors, power switch, write whitelist."""
+import asyncio
+
+import pytest
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import CONF_HOST, CONF_PORT, STATE_OFF, STATE_ON
+from homeassistant.exceptions import HomeAssistantError
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.matushima_heat_pump import listener as listener_mod
+from custom_components.matushima_heat_pump.const import CONF_ALLOW_WRITE, DOMAIN
+
+
+async def _setup(hass, pump, **options) -> MockConfigEntry:
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id="02:00:00:00:00:01",
+        title="Heat pump",
+        data={CONF_HOST: "127.0.0.1", CONF_PORT: pump.port},
+        options=options,
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def _wait_for(predicate, timeout=5.0):
+    for _ in range(int(timeout / 0.05)):
+        if predicate():
+            return
+        await asyncio.sleep(0.05)
+    raise AssertionError("condition not met")
+
+
+async def test_sensors(hass, fake_pump):
+    entry = await _setup(hass, fake_pump)
+    assert entry.state is ConfigEntryState.LOADED
+    await _wait_for(lambda: hass.states.get("sensor.heat_pump_outdoor_temperature").state == "5.4")
+    assert hass.states.get("sensor.heat_pump_water_outlet_temperature").state == "35.6"
+    assert hass.states.get("sensor.heat_pump_water_inlet_temperature").state == "31.0"
+    assert hass.states.get("sensor.heat_pump_water_delta_t").state == "4.6"
+    assert hass.states.get("sensor.heat_pump_compressor_current").state == "8.4"
+    assert hass.states.get("binary_sensor.heat_pump_compressor_running").state == STATE_ON
+    # read-only by default: no switch
+    assert hass.states.get("switch.heat_pump_power") is None
+    assert not any(f[12] == 0x05 for f in fake_pump.received)
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_power_switch(hass, fake_pump):
+    await _setup(hass, fake_pump, **{CONF_ALLOW_WRITE: True})
+    await _wait_for(lambda: hass.states.get("switch.heat_pump_power").state == STATE_ON)
+
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.heat_pump_power"}, blocking=True)
+    assert fake_pump.settings[0] == 0.0
+    assert hass.states.get("switch.heat_pump_power").state == STATE_OFF
+    writes = [f for f in fake_pump.received if f[12] == 0x05]
+    assert len(writes) == 1 and writes[0][2] == 0x0B
+
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.heat_pump_power"}, blocking=True)
+    assert fake_pump.settings[0] == 1.0
+    assert hass.states.get("switch.heat_pump_power").state == STATE_ON
+
+
+async def test_write_not_confirmed_raises(hass, fake_pump, monkeypatch):
+    monkeypatch.setattr(listener_mod, "CONFIRM_TIMEOUT", 0.5)
+    await _setup(hass, fake_pump, **{CONF_ALLOW_WRITE: True})
+    await _wait_for(lambda: hass.states.get("switch.heat_pump_power").state == STATE_ON)
+    fake_pump.ignore_writes = True
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.heat_pump_power"}, blocking=True)
+    # one retry, then give up
+    assert len([f for f in fake_pump.received if f[12] == 0x05]) == 2
+
+
+async def test_whitelist(hass, fake_pump):
+    entry = await _setup(hass, fake_pump, **{CONF_ALLOW_WRITE: True})
+    listener = entry.runtime_data
+    await _wait_for(lambda: listener.settings_available)
+    with pytest.raises(HomeAssistantError):
+        await listener.async_write(0, 2.0)
+    with pytest.raises(HomeAssistantError):
+        await listener.async_write(84, 40.0)
+    assert not any(f[12] == 0x05 for f in fake_pump.received)

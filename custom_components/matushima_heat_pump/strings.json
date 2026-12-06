@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Matushima heat pump",
+        "description": "IP address of the USR-C210 Wi-Fi module in the controller. Socket A must be a TCP Server (default port 8899).",
+        "data": {"host": "Host", "port": "Port"}
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the module. Check the IP address and that Socket A is a TCP Server.",
+      "no_data": "Connected, but no data arrived from the heat pump within 30 seconds. Restart the module from its web page and try again.",
+      "unknown": "Unexpected error, see the logs."
+    },
+    "abort": {"already_configured": "This heat pump is already configured."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "allow_write": "Allow control (power switch)",
+          "emulate_cloud": "Emulate the cloud acknowledgements"
+        },
+        "data_description": {
+          "allow_write": "Adds a switch that puts the heat pump in standby or turns it on. Nothing else can be written.",
+          "emulate_cloud": "Enable only after disconnecting the module from myheatpump.com (Socket B off). Without the cloud acknowledgements the module or pump may stop reporting or accepting commands."
+        }
+      }
+    }
+  }
+}
