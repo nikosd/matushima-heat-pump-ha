@@ -42,6 +42,9 @@ async def test_sensors(hass, fake_pump):
     assert hass.states.get("sensor.heat_pump_water_delta_t").state == "4.6"
     assert hass.states.get("sensor.heat_pump_compressor_current").state == "8.4"
     assert hass.states.get("binary_sensor.heat_pump_compressor_running").state == STATE_ON
+    assert hass.states.get("sensor.heat_pump_condensation_pressure").state == "22.2"
+    assert hass.states.get("sensor.heat_pump_suction_temperature").state == "-2.0"
+    assert hass.states.get("sensor.heat_pump_hot_water_temperature") is None  # disabled by default
     # read-only by default: no switch
     assert hass.states.get("switch.heat_pump_power") is None
     assert not any(f[12] == 0x05 for f in fake_pump.received)
