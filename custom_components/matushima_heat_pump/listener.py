@@ -22,7 +22,10 @@ CONFIRM_TIMEOUT = 15  # s to wait for the settings frame that reflects a write
 
 async def async_probe(host: str, port: int, timeout: float = 30) -> tuple[int, bytes]:
     """Connect once and wait for a valid frame. Returns (device byte, MAC)."""
-    reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port), 10)
+    try:
+        reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port), 10)
+    except TimeoutError as err:
+        raise ConnectionError(f"connection to {host}:{port} timed out") from err
     try:
         buf = bytearray()
         deadline = time.monotonic() + timeout
