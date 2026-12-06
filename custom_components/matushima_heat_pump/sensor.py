@@ -61,11 +61,12 @@ FIELDS = [
     Field(60, "status_20", "Status 20", scale=0.1, status_item="#20", enabled=False, diagnostic=True),
 ]
 OUTLET, INLET = 4, 6
+P_WATER_TARGET = 61  # settings: 38 with the curve off, 33 right after turning it on, so the active target
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HeatPumpConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     entities: list[SensorEntity] = [FieldSensor(entry, f) for f in FIELDS]
-    entities += [DeltaTSensor(entry), RawSensor(entry)]
+    entities += [DeltaTSensor(entry), WaterTargetSensor(entry), RawSensor(entry)]
     async_add_entities(entities)
 
 
@@ -106,6 +107,27 @@ class DeltaTSensor(HeatPumpEntity, SensorEntity):
     def native_value(self) -> float | None:
         live = self._l.live
         return round(live[OUTLET] - live[INLET], 1) if len(live) > max(OUTLET, INLET) else None
+
+
+class WaterTargetSensor(HeatPumpEntity, SensorEntity):
+    """Water temperature the controller is aiming for (settings p061): the curve result, or the fixed set point when the curve is off."""
+
+    _attr_name = "Water target temperature"
+    _attr_native_unit_of_measurement = C
+    _attr_device_class = T
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, entry: HeatPumpConfigEntry) -> None:
+        super().__init__(entry, "water_target_temperature")
+
+    @property
+    def available(self) -> bool:
+        return self._l.settings_available
+
+    @property
+    def native_value(self) -> float | None:
+        value = self._l.setting(P_WATER_TARGET)
+        return None if value is None else round(value, 1)
 
 
 class RawSensor(HeatPumpEntity, SensorEntity):
