@@ -75,6 +75,10 @@ temperature you would accept, and let Home Assistant decide when the pump is on.
 
 - **"Connected, but no data"**: restart the module from its web page (*System Setting → Restart*). After several
   power cuts in a row the module was once seen accepting connections without forwarding frames.
+- **"Cannot connect"** although the module answers from other devices: check from Home Assistant with
+  `ping <module IP>`. "Destination Host Unreachable" means the module did not answer Home Assistant's network
+  lookup (ARP), which can happen while the Wi-Fi module is in power saving. Pinging it from the router or
+  another device usually wakes it up. The log shows the exact reason.
 - Entities become unavailable when no frame arrives for 90 seconds. The integration reconnects by itself, with a
   growing delay up to 5 minutes.
 - Debug logging:
