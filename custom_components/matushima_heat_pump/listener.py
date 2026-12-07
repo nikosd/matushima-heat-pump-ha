@@ -14,9 +14,20 @@ from .protocol import build_command, build_write, extract_frames
 
 _LOGGER = logging.getLogger(__name__)
 
+
+def describe_error(err: BaseException) -> str:
+    """Readable reason, also for exceptions with no message (a timeout has none)."""
+    text = str(err)
+    if isinstance(err, TimeoutError):
+        return f"no answer: {text}" if text else "no answer (timeout)"
+    return f"{type(err).__name__}: {text}" if text else type(err).__name__
+
+
 ACK_FOR_TYPE = {1: 0x03, 2: 0x04}  # what the cloud answers to a live / settings frame
 PUSH_INTERVAL = 30  # s between entity updates for live data
 STALE_AFTER = 90  # s without a live frame -> entities unavailable
+RETRY_FIRST = 5  # s before the first reconnect attempt
+RETRY_MAX = 60  # s between attempts once the link has been down a while
 CONFIRM_TIMEOUT = 15  # s to wait for the settings frame that reflects a write
 
 
@@ -104,13 +115,22 @@ class HeatPumpListener:
 
     # receiving
     async def _loop(self) -> None:
-        backoff = 5
+        backoff = RETRY_FIRST
+        down_since: float | None = None  # monotonic time the current outage began
+        attempts = 0
         while True:
             writer = None
             try:
                 reader, writer = await asyncio.wait_for(asyncio.open_connection(self.host, self.port), 10)
-                _LOGGER.info("Connected to %s:%s", self.host, self.port)
-                self._writer, backoff = writer, 5
+                if down_since is None:
+                    _LOGGER.info("Connected to %s:%s", self.host, self.port)
+                else:
+                    _LOGGER.info(
+                        "Heat pump link back after %d s (%d attempts)",
+                        time.monotonic() - down_since, attempts,
+                    )
+                self._writer, backoff = writer, RETRY_FIRST
+                down_since, attempts = None, 0
                 buf = bytearray()
                 while True:
                     chunk = await asyncio.wait_for(reader.read(4096), STALE_AFTER)
@@ -129,13 +149,23 @@ class HeatPumpListener:
             except asyncio.CancelledError:
                 raise
             except Exception as err:  # noqa: BLE001
-                _LOGGER.warning("Heat pump link problem (%s); reconnecting in %s s", err, backoff)
+                attempts += 1
+                if down_since is None:
+                    down_since = time.monotonic()
+                    _LOGGER.warning(
+                        "Heat pump link problem (%s); reconnecting in %s s", describe_error(err), backoff
+                    )
+                else:
+                    _LOGGER.debug(
+                        "Heat pump still unreachable (%s); retry %d in %s s",
+                        describe_error(err), attempts, backoff,
+                    )
             finally:
                 self._writer = None
                 if writer:
                     writer.close()
             await asyncio.sleep(backoff)
-            backoff = min(backoff * 2, 300)
+            backoff = min(backoff * 2, RETRY_MAX)
 
     @callback
     def _on_frame(self, ftype: int, values: list[float]) -> None:
