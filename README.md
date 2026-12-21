@@ -69,7 +69,9 @@ Copy `custom_components/matushima_heat_pump` into your `config/custom_components
   user parameters: heating restart difference (3), heating curve on/off (16) and the five curve points (19–28).
   Only whole numbers within the manual's range are accepted, and a curve point's outdoor temperature must stay
   between its neighbours. Each write is confirmed by reading the value back from the pump, and retried once.
-  Nothing else can be written: mode (cooling, hot water) and the other parameters are read-only by design.
+  Nothing else can be written. Mode (cooling, hot water) is read-only by design. The other user parameters are
+  not supported because their settings field is not known yet: see the
+  [user parameter table](docs/protocol.md#user-parameters) for what is mapped and how to map another one.
 - **Emulate the cloud acknowledgements**: leave this off while the module is connected to the vendor cloud.
   Turn it on only if you disconnect the module from the cloud (Socket B off or blocked).
 
