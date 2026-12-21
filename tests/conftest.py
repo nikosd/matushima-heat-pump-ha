@@ -35,7 +35,7 @@ class FakePump:
         self.settings = [0.0] * 108
         self.settings[0] = 1.0
         self.settings[61] = 33.0
-        self.settings[68] = 3.0  # user parameter 3
+        self.settings[62] = 2.0  # user parameter 3
         self.settings[76] = -29.0  # user parameter 11
         self.settings[81] = 1.0
         self.settings[84:94] = [-20.0, 42.0, -7.0, 38.0, 2.0, 34.0, 7.0, 31.0, 12.0, 28.0]

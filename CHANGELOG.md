@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+- With **Allow control** on, more of the controller's user parameters can be set from Home Assistant instead of the controller menu. Each write is checked against the manual's range, confirmed by reading the value back, and retried once:
+  - `number.heat_pump_heating_restart_difference` (user parameter 3, 0–10 °C): how far the water drops below the target before heating restarts.
+  - `switch.heat_pump_heating_curve_control` (user parameter 16): heating curve on, or fixed water set point.
+  - `number.heat_pump_curve_point_1_outdoor` … `curve_point_5_water` (user parameters 19–28). An outdoor point must stay between its neighbours.
+- Fix: the "User parameters" sensor from 0.5.0 assumed user parameter N was setting p(065 + N). That holds only for 11, 16 and 19–28 (parameter 3, for example, is p062). The sensor now shows only the parameters whose field was confirmed on the controller: 3, 11, 16 and 19–28. Its state is the number of these (13).
+
 ## 0.5.0
 - New diagnostic sensor "User parameters": user parameters 1–30 of the controller menu as attributes `param_01` … `param_30` (settings p066–p095), so they can be checked without the controller menu. The attributes are recorded, so History shows when a parameter was changed.
 - The mapping (user parameter N = settings p(065 + N)) is confirmed for 16 and 19–28. This sensor is there to confirm it for the others against the controller menu, before any of them is made writable.

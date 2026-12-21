@@ -192,7 +192,8 @@ class HeatPumpListener:
         """Send one whitelisted setting, then wait until a settings frame shows the new value."""
         if not self.allow_write:
             raise HomeAssistantError("Control is disabled in the integration options")
-        if value not in WRITABLE.get(index, set()):
+        limits = WRITABLE.get(index)
+        if limits is None or value != round(value) or not limits[0] <= value <= limits[1]:
             raise HomeAssistantError(f"Writing p{index:03d} = {value} is not allowed")
         async with self._lock:
             for attempt in (1, 2):

@@ -25,8 +25,11 @@ Tested on a Matushima MHP-12M. Other Amitime-based units may work but will likel
 | `binary_sensor.heat_pump_compressor_running` | On when compressor current is above 1 A |
 | `sensor.heat_pump_water_target_temperature` | Water temperature the controller is aiming for (curve result or fixed set point) |
 | `binary_sensor.heat_pump_heating_curve` | On when the weather-compensated curve is used. The five curve points are attributes |
-| `sensor.heat_pump_user_parameters` | Diagnostic. User parameters 1–30 of the controller menu as attributes `param_01` … `param_30` |
+| `sensor.heat_pump_user_parameters` | Diagnostic. The controller menu's user parameters whose field is known (3, 11, 16, 19–28) as attributes `param_03` … |
 | `switch.heat_pump_power` | On / standby. Only when control is enabled in the options |
+| `switch.heat_pump_heating_curve_control` | User parameter 16: curve on, or fixed water set point. Only with control enabled |
+| `number.heat_pump_heating_restart_difference` | User parameter 3 (0–10 °C). Only with control enabled |
+| `number.heat_pump_curve_point_N_outdoor` / `_water` | User parameters 19–28, the five curve points. Only with control enabled |
 
 Diagnostic entities (some disabled by default): expansion valve steps, the not-yet-identified status values,
 and a "Raw data" sensor with every live field and setting as attributes (not recorded), to help map more fields.
@@ -57,14 +60,16 @@ Copy `custom_components/matushima_heat_pump` into your `config/custom_components
 1. **Settings → Devices & services → Add integration → Matushima Heat Pump (local)**.
 2. Enter the module's IP address (port 8899). The integration waits for a frame from the pump and uses its MAC
    address as the device ID, so a later IP change can be fixed by adding the integration again with the new IP.
-3. The integration starts **read-only**. To add the power switch, open the integration's **Configure** and enable
+3. The integration starts **read-only**. To add the controls, open the integration's **Configure** and enable
    **Allow control**.
 
 ### Options
 
-- **Allow control (power switch)**: adds `switch.heat_pump_power`, which writes setting `p000`
-  (1 = on, 0 = standby). Each write is confirmed by reading the value back from the pump, and retried once.
-  No other setting can be written: mode, set points and the heating curve are read-only by design.
+- **Allow control**: adds `switch.heat_pump_power`, which writes setting `p000` (1 = on, 0 = standby), and these
+  user parameters: heating restart difference (3), heating curve on/off (16) and the five curve points (19–28).
+  Only whole numbers within the manual's range are accepted, and a curve point's outdoor temperature must stay
+  between its neighbours. Each write is confirmed by reading the value back from the pump, and retried once.
+  Nothing else can be written: mode (cooling, hot water) and the other parameters are read-only by design.
 - **Emulate the cloud acknowledgements**: leave this off while the module is connected to the vendor cloud.
   Turn it on only if you disconnect the module from the cloud (Socket B off or blocked).
 

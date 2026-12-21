@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from .const import CONF_ALLOW_WRITE, CONF_EMULATE_CLOUD
 from .listener import HeatPumpListener
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.SWITCH, Platform.NUMBER]
 
 type HeatPumpConfigEntry = ConfigEntry[HeatPumpListener]
 
