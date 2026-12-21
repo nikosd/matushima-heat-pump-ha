@@ -68,11 +68,17 @@ Controller items #8 (tank), #17 (defrost) and #22–#23 (reserved) read 0, as th
 |---|---|
 | p000 | Power: 0 standby, 1 on (writable in this integration) |
 | p061 | Water target temperature. 38 with the curve off (fixed set point), 33 right after the curve was turned on at about 4 °C outdoors, so it is the active target |
-| p066–p095 | User parameters 1–30 of the controller menu: parameter N is p(065 + N). Confirmed for 16 and 19–28; the others are assumed from the same offset until checked against the menu (see the "User parameters" sensor) |
+| p062 | Heating restart difference, user parameter 3 in the manual (°C below the target). Confirmed: changing it from 2 to 3 on the controller changed this field and no other |
+| p076 | User parameter 11 (outdoor temperature to start balancing), -29 on the test unit as in the menu |
 | p081 | Heating curve mode, user parameter 16 in the manual: 0 fixed set point, 1 curve. Confirmed by changing it on the controller |
 | p084–p093 | Heating curve, user parameters 19–28 in the manual: (outdoor °C, water °C) pairs, factory (-20, 42), (-7, 35), (2, 31), (7, 28), (12, 25) |
 
-Only `p000` is writable. Everything else is read-only on purpose.
+There is no fixed offset between user parameters and settings fields: p066–p080 do not match parameters 1–15.
+To find another parameter, save the settings (the "Raw data" sensor's attributes), change only that parameter on
+the controller, and compare.
+
+Writable in this integration (with control enabled): p000, p062, p081 and p084–p093, whole numbers within the
+manual's ranges. Everything else is read-only on purpose.
 
 ## Tools
 

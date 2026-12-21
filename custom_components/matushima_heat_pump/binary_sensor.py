@@ -6,13 +6,11 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import HeatPumpConfigEntry
+from .const import CURVE_POINTS, P_CURVE_FIRST, P_CURVE_MODE
 from .entity import HeatPumpEntity
 
 CURRENT = 54
 RUNNING_ABOVE_A = 1.0
-P_CURVE_MODE = 81  # user parameter 16: 0 = fixed water set point, 1 = weather-compensated curve
-P_CURVE_FIRST = 84  # user parameters 19-28: five (outdoor, water) pairs
-CURVE_POINTS = 5
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HeatPumpConfigEntry, async_add_entities: AddEntitiesCallback) -> None:

@@ -19,11 +19,11 @@
       "init": {
         "title": "Options",
         "data": {
-          "allow_write": "Allow control (power switch)",
+          "allow_write": "Allow control",
           "emulate_cloud": "Emulate the cloud acknowledgements"
         },
         "data_description": {
-          "allow_write": "Adds a switch that puts the heat pump in standby or turns it on. Nothing else can be written.",
+          "allow_write": "Adds the power switch (on / standby), the heating curve switch, the heating restart difference and the five heating curve points. Nothing else can be written.",
           "emulate_cloud": "Enable only after disconnecting the module from myheatpump.com (Socket B off). Without the cloud acknowledgements the module or pump may stop reporting or accepting commands."
         }
       }

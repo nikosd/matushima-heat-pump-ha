@@ -50,12 +50,14 @@ async def test_sensors(hass, fake_pump):
     assert curve["point_1_outdoor"] == -20.0 and curve["point_2_water"] == 38.0 and curve["point_5_water"] == 28.0
     assert hass.states.get("sensor.heat_pump_water_target_temperature").state == "33.0"
     params = hass.states.get("sensor.heat_pump_user_parameters")
-    assert params.state == "30"
-    assert params.attributes["param_03"] == 3.0 and params.attributes["param_11"] == -29.0
+    assert params.state == "13"
+    assert params.attributes["param_03"] == 2.0 and params.attributes["param_11"] == -29.0
     assert params.attributes["param_16"] == 1.0 and params.attributes["param_19"] == -20.0
-    assert params.attributes["param_28"] == 28.0 and params.attributes["param_30"] == 0.0
-    # read-only by default: no switch
+    assert params.attributes["param_28"] == 28.0 and "param_01" not in params.attributes
+    # read-only by default: no switches or numbers
     assert hass.states.get("switch.heat_pump_power") is None
+    assert hass.states.get("switch.heat_pump_heating_curve_control") is None
+    assert hass.states.get("number.heat_pump_heating_restart_difference") is None
     assert not any(f[12] == 0x05 for f in fake_pump.received)
 
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -92,8 +94,39 @@ async def test_whitelist(hass, fake_pump):
     entry = await _setup(hass, fake_pump, **{CONF_ALLOW_WRITE: True})
     listener = entry.runtime_data
     await _wait_for(lambda: listener.settings_available)
-    with pytest.raises(HomeAssistantError):
-        await listener.async_write(0, 2.0)
-    with pytest.raises(HomeAssistantError):
-        await listener.async_write(84, 40.0)
+    for index, value in ((0, 2.0), (61, 30.0), (62, 11.0), (62, 2.5), (85, 70.0), (68, 3.0)):
+        with pytest.raises(HomeAssistantError):
+            await listener.async_write(index, value)
     assert not any(f[12] == 0x05 for f in fake_pump.received)
+
+
+async def test_parameter_numbers(hass, fake_pump):
+    await _setup(hass, fake_pump, **{CONF_ALLOW_WRITE: True})
+    restart = "number.heat_pump_heating_restart_difference"
+    await _wait_for(lambda: hass.states.get(restart).state == "2.0")
+
+    await hass.services.async_call("number", "set_value", {"entity_id": restart, "value": 3}, blocking=True)
+    assert fake_pump.settings[62] == 3.0
+    assert hass.states.get(restart).state == "3.0"
+
+    water = "number.heat_pump_curve_point_2_water"
+    assert hass.states.get(water).state == "38.0"
+    await hass.services.async_call("number", "set_value", {"entity_id": water, "value": 40}, blocking=True)
+    assert fake_pump.settings[87] == 40.0
+
+    outdoor = "number.heat_pump_curve_point_3_outdoor"
+    await hass.services.async_call("number", "set_value", {"entity_id": outdoor, "value": 3}, blocking=True)
+    assert fake_pump.settings[88] == 3.0
+    # must stay between point 2 (-7) and point 4 (7)
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call("number", "set_value", {"entity_id": outdoor, "value": 7}, blocking=True)
+    assert fake_pump.settings[88] == 3.0
+
+
+async def test_curve_switch(hass, fake_pump):
+    await _setup(hass, fake_pump, **{CONF_ALLOW_WRITE: True})
+    curve = "switch.heat_pump_heating_curve_control"
+    await _wait_for(lambda: hass.states.get(curve).state == STATE_ON)
+    await hass.services.async_call("switch", "turn_off", {"entity_id": curve}, blocking=True)
+    assert fake_pump.settings[81] == 0.0
+    assert hass.states.get(curve).state == STATE_OFF
