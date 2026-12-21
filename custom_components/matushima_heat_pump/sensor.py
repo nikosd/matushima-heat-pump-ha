@@ -62,11 +62,15 @@ FIELDS = [
 ]
 OUTLET, INLET = 4, 6
 P_WATER_TARGET = 61  # settings: 38 with the curve off, 33 right after turning it on, so the active target
+# User parameter N of the controller menu is settings p(065 + N). Confirmed for 16 (p081) and 19-28 (p084-p093);
+# the rest follow the same offset but are not confirmed yet, which is why this sensor exists.
+P_USER_FIRST = 66
+USER_PARAMS = 30
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HeatPumpConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     entities: list[SensorEntity] = [FieldSensor(entry, f) for f in FIELDS]
-    entities += [DeltaTSensor(entry), WaterTargetSensor(entry), RawSensor(entry)]
+    entities += [DeltaTSensor(entry), WaterTargetSensor(entry), UserParametersSensor(entry), RawSensor(entry)]
     async_add_entities(entities)
 
 
@@ -128,6 +132,34 @@ class WaterTargetSensor(HeatPumpEntity, SensorEntity):
     def native_value(self) -> float | None:
         value = self._l.setting(P_WATER_TARGET)
         return None if value is None else round(value, 1)
+
+
+class UserParametersSensor(HeatPumpEntity, SensorEntity):
+    """User parameters 1-30 of the controller menu as attributes (param_01 = p066 ... param_30 = p095).
+
+    Read-only. Attributes are recorded, so History shows when a parameter was changed on the controller.
+    """
+
+    _attr_name = "User parameters"
+    _attr_icon = "mdi:tune-vertical"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, entry: HeatPumpConfigEntry) -> None:
+        super().__init__(entry, "user_parameters")
+
+    @property
+    def available(self) -> bool:
+        return self._l.settings_available and len(self._l.settings) >= P_USER_FIRST + USER_PARAMS
+
+    @property
+    def native_value(self) -> int | None:
+        return USER_PARAMS if self.available else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, float]:
+        if not self.available:
+            return {}
+        return {f"param_{n:02d}": round(self._l.settings[P_USER_FIRST + n - 1], 1) for n in range(1, USER_PARAMS + 1)}
 
 
 class RawSensor(HeatPumpEntity, SensorEntity):

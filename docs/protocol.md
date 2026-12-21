@@ -68,6 +68,7 @@ Controller items #8 (tank), #17 (defrost) and #22–#23 (reserved) read 0, as th
 |---|---|
 | p000 | Power: 0 standby, 1 on (writable in this integration) |
 | p061 | Water target temperature. 38 with the curve off (fixed set point), 33 right after the curve was turned on at about 4 °C outdoors, so it is the active target |
+| p066–p095 | User parameters 1–30 of the controller menu: parameter N is p(065 + N). Confirmed for 16 and 19–28; the others are assumed from the same offset until checked against the menu (see the "User parameters" sensor) |
 | p081 | Heating curve mode, user parameter 16 in the manual: 0 fixed set point, 1 curve. Confirmed by changing it on the controller |
 | p084–p093 | Heating curve, user parameters 19–28 in the manual: (outdoor °C, water °C) pairs, factory (-20, 42), (-7, 35), (2, 31), (7, 28), (12, 25) |
 

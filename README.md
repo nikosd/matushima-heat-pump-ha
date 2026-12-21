@@ -25,6 +25,7 @@ Tested on a Matushima MHP-12M. Other Amitime-based units may work but will likel
 | `binary_sensor.heat_pump_compressor_running` | On when compressor current is above 1 A |
 | `sensor.heat_pump_water_target_temperature` | Water temperature the controller is aiming for (curve result or fixed set point) |
 | `binary_sensor.heat_pump_heating_curve` | On when the weather-compensated curve is used. The five curve points are attributes |
+| `sensor.heat_pump_user_parameters` | Diagnostic. User parameters 1–30 of the controller menu as attributes `param_01` … `param_30` |
 | `switch.heat_pump_power` | On / standby. Only when control is enabled in the options |
 
 Diagnostic entities (some disabled by default): expansion valve steps, the not-yet-identified status values,
