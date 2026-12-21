@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+- New diagnostic sensor "User parameters": user parameters 1–30 of the controller menu as attributes `param_01` … `param_30` (settings p066–p095), so they can be checked without the controller menu. The attributes are recorded, so History shows when a parameter was changed.
+- The mapping (user parameter N = settings p(065 + N)) is confirmed for 16 and 19–28. This sensor is there to confirm it for the others against the controller menu, before any of them is made writable.
+
 ## 0.4.1
 - Reconnects faster after a Wi-Fi drop: retries every 5, 10, 20, 40 s and then every minute (was up to every 5 minutes, which could keep the entities unavailable for several minutes after the network was already back).
 - Quieter log: one warning when the link drops, then an info line "Heat pump link back after N s" when it returns. The retries in between are logged at debug level.

@@ -49,6 +49,11 @@ async def test_sensors(hass, fake_pump):
     curve = hass.states.get("binary_sensor.heat_pump_heating_curve").attributes
     assert curve["point_1_outdoor"] == -20.0 and curve["point_2_water"] == 38.0 and curve["point_5_water"] == 28.0
     assert hass.states.get("sensor.heat_pump_water_target_temperature").state == "33.0"
+    params = hass.states.get("sensor.heat_pump_user_parameters")
+    assert params.state == "30"
+    assert params.attributes["param_03"] == 3.0 and params.attributes["param_11"] == -29.0
+    assert params.attributes["param_16"] == 1.0 and params.attributes["param_19"] == -20.0
+    assert params.attributes["param_28"] == 28.0 and params.attributes["param_30"] == 0.0
     # read-only by default: no switch
     assert hass.states.get("switch.heat_pump_power") is None
     assert not any(f[12] == 0x05 for f in fake_pump.received)
